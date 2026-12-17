@@ -1,0 +1,127 @@
+<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>存档点 · 开发日记</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f4e9 radial-gradient(#dcdacc .8px,transparent 1px) 0 0/10px 10px;color:#182541;font:15px/1.65 "Microsoft YaHei",sans-serif}main,nav{width:min(1080px,92%);margin:auto}nav,.bar,section,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{background:#fffef5;border-bottom:3px solid}nav{height:76px}strong{font:bold 23px monospace;letter-spacing:-1px}.push{margin-left:auto}button,input,textarea{font:inherit;color:inherit;background:none;border:0;padding:8px 12px;max-width:100%}button{cursor:pointer;font-weight:bold}button:hover,.active{color:#ba4428;background:#ffebbc}.btn,input,textarea,article,dialog,.hero{border:2px solid #182541;border-radius:5px;background:#fffef6}.btn,article,dialog,.hero{box-shadow:4px 4px #182541}.hot{background:#ff7958}.hero{position:relative;margin:32px 0;overflow:hidden;background:#92dcfa;height:240px}#land{width:100%;height:100%;image-rendering:pixelated;position:absolute}.intro{position:relative;padding:34px 5%;pointer-events:none}small,time,footer{font:bold 13px monospace;letter-spacing:1px}h1{font-size:clamp(32px,5vw,55px);letter-spacing:4px;margin:4px 0 14px;line-height:1.4;text-shadow:3px 3px #fffbed}.intro b{background:#182541;color:#fffbed;padding:6px 12px;font: bold 14px monospace}h2{margin:0;font-size:22px}#filters{margin:14px 0 20px;gap:6px}#filters button{padding:4px 11px;border:1px solid;border-radius:4px;background:#fffef6;font-size:13px}#filters .active{background:#182541;color:white}article{margin:16px 0;padding:21px 24px;cursor:pointer;display:flex;align-items:center;gap:24px}article:hover{transform:translateY(-2px);background:#fffcef}time{text-align:center;border-right:2px dashed #cecaba;padding-right:22px}time b{display:block;font-size:29px}h3{margin:0;font-size:19px}p{margin:5px 0 9px;color:#536074}.cut{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tag{padding:2px 8px;font-size:12px;margin-right:6px;border-radius:3px}.star{font-size:25px;color:#956318}footer{margin:32px 0;color:#596379}dialog{width:min(760px,94%);max-height:90vh;color:inherit;padding:25px}dialog::backdrop{background:#10193699}dialog input,textarea{width:100%;margin:6px 0}textarea{height:210px;resize:vertical}#bodytext{white-space:pre-wrap;overflow-wrap:anywhere;margin:20px 0;line-height:2}canvas#pic{max-width:100%;touch-action:none;cursor:crosshair}mark{background:#ffe379}details{margin:12px 0}summary{cursor:pointer}aside{padding:10px;background:#fff0bb;margin:6px 0;overflow-wrap:anywhere}@media(max-width:650px){article{gap:9px;padding:12px}time{padding-right:8px}time b{font-size:21px}nav{height:auto;padding:12px 0;gap:4px}button{padding:6px}strong{font-size:17px}.hero{height:196px}.intro{padding:18px}#q{width:100%}h3{font-size:16px}#land{width:135%;right:0}}
+</style>
+<header><nav><svg width="34" height="34" viewBox="0 0 16 16"><path fill="#182541" d="M0 0H13V2H15V4H16V16H0Z"/><path fill="#ff7958" d="M1 1H12V3H14V5H15V15H1Z"/><path fill="#fffbe6" d="M3 1H11V6H3ZM3 9H13V15H3Z"/><path fill="#182541" d="M8 1H10V5H8ZM5 11H11V12H5Z"/></svg><strong>SAVE POINT</strong><button class=push onclick="imp.click()">↑ 导入</button><input hidden type=file multiple id=imp accept=".md,.txt,.json"><button class="btn hot" onclick="edit()">＋ 写日记</button></nav></header>
+<main><div class=hero><canvas id=land width=400 height=90></canvas><div class=intro><small>▶ PLAYER 01　 /　 DEVLOG</small><h1>游戏开发日记</h1><b id=score></b></div></div>
+<section><h2>▤　迭代记录</h2><button id=fav onclick="stars=!stars;render()">☆ 星标</button><input class=push id=q placeholder="搜索标题、正文或标签…" oninput="render()"></section><section id=filters></section><div id=list></div><footer><span id=syncState>● 本机存储</span><button id=linkFile onclick="connectFile()">连接同步文件</button><small>选择专用文件夹，明文保存日记。重新打开网页后需再次连接。</small> <button onclick="backup()">↓ 导出备份</button><button class=push id=clearDemo onclick="save(data.filter(d=>!d.demo))">清除示例</button></footer></main>
+<dialog id=box></dialog>
+<script>
+let c=land.getContext('2d'),r=(x,y,w,h,k)=>{c.fillStyle=k;c.fillRect(x|0,y|0,w,h)},seed=7,rand=()=> (seed=seed*16807%2147483647)/2147483647
+for(let y=0;y<90;y++)r(0,y,400,1,['#83d3fa','#99defc','#afeaff','#c9f3ff','#74c9ec','#44a9dc'][Math.min(5,y>>4)])
+for(let [x,y] of [[-20,14],[146,34],[201,16],[256,37],[354,24],[110,59]]){
+for(let i=0;i<11;i++)r(x+i*6,y-Math.floor(Math.sin(i*.314)*rand()*14/3)*3,10,5+Math.floor(Math.sin(i*.314)*5),'#fffced')
+r(x-5,y+4,76,3,'#fffced');r(x+6,y+7,51,2,'#d9f4f9')}
+for(let x=0;x<400;x++){let h= Math.max(0,36-Math.abs(x-254)*.82,22-Math.abs(x-220)*.7,27-Math.abs(x-384)*.8,13-Math.abs(x-172)*.6)+rand()*2;r(x,65-h,1,h+1,'#609ccc');if(h>24)r(x,65-h,1,h-24+rand()*5,'#edffff');let a=6+4*Math.sin(x*.077)+rand()*3;r(x,67-a,1,a,'#317ca5')}
+for(let i=0;i<105;i++)r(rand()*400,68+rand()*22,rand()*11+1,1,'#b2f2fc')
+for(let x=274;x<400;x++){let y=62+Math.floor(Math.max(0,308-x)/7)*3;r(x,y,1,40,'#192948');r(x,y+5,1,rand()*12,'#594879');r(x,y,1,4+rand()*3,'#228c77');r(x,y,1,2,'#acf56a')}
+for(let x of [292,365,377,392])for(let i=0;i<22;i++){let w=(i%7+i*.55)|0;r(x-w,42+i,2*w+1,1,'#184360');r(x-w,42+i,w,1,'#217965')}
+r(345,18,2,44,'#142444');r(344,16,4,4,'#ffdb4b');for(let i=0;i<24;i++)r(347+i,21+2*Math.sin(i/5),1,12,'#ff5746')
+;['   kkkkk  ','  krrrrrk ',' krrrrrrrk',' krrkkkkkk',' kkkwwbwk ','  krwwwwk ',' krrrkkk  ','kkrbbbybk ','kywbbbbw k',' kkbbbbkk ','  kkk kk  ','  kkk kkk '].forEach((s,y)=>[...s].forEach((a,x)=>{if(a!=' ')r(311+x*2,38+2*y,2,2,({k:'#142444',r:'#fa5143',w:'#ffedc3',b:'#465acf',y:'#ffc538'})[a])}))
+const $=id=>document.getElementById(id),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'),day=()=>new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10)
+let data=[],db,tag='',stars=false,cur,photo,marks,mode='圈画'
+const req=indexedDB.open('SavePointJournal',1)
+req.onupgradeneeded=()=>req.result.createObjectStore('entries')
+req.onerror=()=>alert('请允许浏览器使用本地存储')
+req.onsuccess=()=>{db=req.result;db.transaction('entries').objectStore('entries').get('all').onsuccess=e=>{
+data=e.target.result??[['调整可可豆的生长节奏','巧克力工坊,数值设计','把第一株可可的成熟时间从 30 秒缩短到 12 秒，观察玩家会不会等到第一次收获。'],['让小幽灵在草丛里露出尾巴','巧克力工坊,新手引导','去掉任务箭头，试试用草叶的晃动和幽灵的尾巴引导玩家。'],['钟楼连桥的第一次回望','关卡设计,白盒','站在连桥上看不到入口。下一版把右侧护墙降低半米，再检查视线。']].map(([title,t,body],i)=>({title,tags:t.split(','),body,date:'2026-12-'+(17-i),demo:true,star:i==0,notes:[]}));render()}}
+const bus=typeof BroadcastChannel==='function'?new BroadcastChannel('savepoint-v1'):null
+let base='',handle=null,busy=false,writing=false,stale=false
+const statusLine=document.getElementById('syncState')
+function refreshLocal(){
+ if(!db||writing)return
+ db.transaction('entries').objectStore('entries').get('all').onsuccess=e=>{
+ let rows=e.target.result
+ if(!rows||writing||JSON.stringify(rows)===JSON.stringify(data))return
+ if(box.open){stale=true;statusLine.textContent='其他页面已更新，关闭编辑后刷新';return}
+ data=rows;render();stale=false
+ }}
+if(bus)bus.onmessage=refreshLocal
+box.addEventListener('close',refreshLocal)
+window.addEventListener('focus',refreshLocal)
+function save(next,remote=false,done){
+ if(writing)return
+ writing=true
+ let tx=db.transaction('entries','readwrite'),store=tx.objectStore('entries'),conflict=false
+ store.get('all').onsuccess=e=>{
+ let old=e.target.result
+ if(old&&JSON.stringify(old)!==JSON.stringify(data)){conflict=true;tx.abort();return}
+ next.sort((a,b)=>b.date.localeCompare(a.date))
+ store.put(next,'all')}
+ tx.oncomplete=()=>{writing=false;data=next;box.close();render();bus?.postMessage(1);done?.();if(!remote)syncNow()}
+ tx.onabort=()=>{writing=false;if(conflict){refreshLocal();alert('另一页已更新。请先复制草稿，关闭编辑后重新打开。')}else alert('本地保存失败，请检查磁盘空间')}
+}
+async function connectFile(){
+ if(busy||writing)return
+ if(handle){handle=null;statusLine.textContent='● 本机存储';linkFile.textContent='连接同步文件';return}
+ if(!window.showDirectoryPicker)return alert('请用桌面 Chrome 或 Edge 打开，或使用导入和导出。')
+ try{
+ let dir=await showDirectoryPicker({mode:'readwrite'})
+ handle=await dir.getFileHandle('SAVE-POINT.sync.json',{create:true})
+ linkFile.textContent='断开同步';base=null;await syncNow()
+ }catch(e){if(e.name!=='AbortError')alert('无法访问该文件夹，请检查权限。')}
+}
+function validateRows(rows){
+ if(!Array.isArray(rows)||!rows.every(d=>d&&typeof d.title==='string'&&typeof d.body==='string'&&typeof d.date==='string'&&Array.isArray(d.tags)&&d.tags.every(t=>typeof t==='string')&&Array.isArray(d.notes)&&d.notes.every(n=>n&&Number.isSafeInteger(n.a)&&n.a>=0&&Number.isSafeInteger(n.b)&&n.b<=d.body.length)&&(!d.photo||typeof d.photo==='string'&&/^data:image\//.test(d.photo))))throw Error()
+ return rows
+}
+async function syncNow(){
+ if(!handle||busy||box.open||writing||document.hidden)return
+ busy=true
+ try{
+ let raw=await (await handle.getFile()).text()
+ if(box.open||writing)return
+ let local=JSON.stringify(data),other=raw?validateRows(JSON.parse(raw)):null
+ if(raw===local){base=raw}
+ else if(other&&(base===null||raw!==base)){
+ let rows=other
+ if(base===null||local!==base){
+ let unique=data.filter(d=>!d.demo&&!other.some(o=>JSON.stringify(o)===JSON.stringify(d)))
+ if(unique.length){
+ if(!confirm('同步文件和本机内容不同。合并两边记录并保留不同版本？取消将断开同步。')){handle=null;linkFile.textContent='连接同步文件';statusLine.textContent='● 本机存储';return}
+ rows=[...unique,...other.filter(d=>!d.demo)]}}
+ base=raw;statusLine.textContent='正在读取同步文件';save(rows,true,()=>setTimeout(syncNow,50));return
+ }else if(!raw&&base!==null)throw Error()
+ else{
+ let out=await handle.createWritable({mode:'exclusive'})
+ try{if(await (await handle.getFile()).text()!==raw){await out.abort();return}
+ await out.write(local);await out.close();base=local}catch(e){await out.abort().catch(()=>{});throw e}
+ }
+ statusLine.textContent='● 已同步 '+new Date().toLocaleTimeString()
+ }catch{statusLine.textContent='同步失败，请检查权限或文件格式，本机数据保留'}finally{busy=false}
+}
+setInterval(syncNow,5000)
+
+function render(){
+data.sort((a,b)=>b.date.localeCompare(a.date));let ts=[...new Set(data.flatMap(d=>d.tags))];if(!ts.includes(tag))tag=''
+score.textContent='LOGS '+String(data.length).padStart(3,0)+'　 /　 DAYS '+String(new Set(data.map(d=>d.date)).size).padStart(3,0)
+clearDemo.hidden=!data.some(d=>d.demo);fav.className=stars?'active':'';filters.replaceChildren();for(let t of ['',...ts]){let b=document.createElement('button');b.textContent=t?'# '+t:'全部';b.className=tag==t?'active':'';b.onclick=()=>{tag=t;render()};filters.append(b)}
+list.innerHTML=data.map((d,i)=>stars&&!d.star||tag&&!d.tags.includes(tag)||![d.title,d.body,d.tags,d.date,...d.notes.map(n=>n.text)].join(' ').toLowerCase().includes(q.value.trim().toLowerCase())?'':'<article tabindex=0 onkeydown="if(event.key==\'Enter\'&&event.target===this)read('+i+')" onclick="read('+i+')"><time>'+d.date.slice(0,7).replace('-',' / ')+'<b>'+d.date.slice(8)+'</b></time><div style="min-width:0;flex:1"><h3 class=cut>'+(d.demo?'[示例] ':'')+esc(d.title)+'</h3><p class=cut>'+esc(d.body)+'</p>'+d.tags.map(t=>'<button class=tag style="background:'+['#bce9dc','#ffdf9a','#cdddff','#f8ccdb'][ts.indexOf(t)%4]+'" onclick="event.stopPropagation();pick('+ts.indexOf(t)+')"># '+esc(t)+'</button>').join('')+'</div><button class=star aria-label="星标" onclick="event.stopPropagation();toggleStar('+i+')">'+(d.star?'★':'☆')+'</button></article>').join('')||'<article onclick="edit()">没有匹配的记录，点击写一篇日记 ＋</article>'}
+function pick(i){tag=[...new Set(data.flatMap(d=>d.tags))][i];render()}
+function toggleStar(i){save(data.map((d,j)=>i==j?{...d,star:!d.star}:d))}
+function show(html){box.innerHTML='<button style="float:right" onclick="box.close()">✕</button>'+html;box.showModal();box.scrollTop=0}
+function edit(i=-1){cur=i;let d=data[i]||{};photo=d.photo||'';marks=structuredClone(d.notes||[])
+show('<h2>✚ '+(i<0?'新建日记':'编辑日记')+'</h2><input id=dt type=date><input id=ttl placeholder="今天改了什么？"><input id=tgs placeholder="标签，用逗号分隔"><textarea id=txt placeholder="改动、原因、测试结果、下一步…"></textarea>上传截图或直接粘贴图片<input type=file id=file accept="image/*"><div id=tools></div><canvas hidden id=pic></canvas><div class=bar><button onclick="removeEntry()" '+(i<0?'hidden':'')+'>删除</button><button class="btn hot push" onclick="commit()">保存日记</button></div>')
+dt.value=d.date||day();ttl.value=d.title||'';tgs.value=(d.tags||[]).join('，');txt.value=d.body||'';file.onchange=()=>upload(file.files[0]);if(photo)drawPhoto()}
+function removeEntry(){if(confirm('确定删除这篇日记？'))save(data.filter((_,i)=>i!=cur))}
+function commit(){if(!ttl.value.trim()||!dt.value)return alert('请填写日期和标题');let d={date:dt.value,title:ttl.value.trim(),tags:[...new Set(tgs.value.split(/[,，]/).map(x=>x.trim()).filter(Boolean))],body:txt.value,star:data[cur]?.star||false,notes:marks,photo:pic.hidden?'':pic.toDataURL()};stars=false;q.value=tag='';save([d,...data.filter((_,i)=>i!=cur)])}
+function upload(f){if(!f)return;let fr=new FileReader;fr.onload=()=>{photo=fr.result;drawPhoto()};fr.readAsDataURL(f)}
+box.onpaste=e=>{if($('txt')&&e.clipboardData.files[0]){e.preventDefault();upload(e.clipboardData.files[0])}}
+function drawPhoto(){let im=new Image;im.onerror=()=>alert('图片无法读取');im.onload=()=>{if(!$('pic'))return;pic.hidden=false;pic.width=Math.min(1800,im.width);pic.height=pic.width*im.height/im.width;let ctx=pic.getContext('2d'),undo=[],x,y;ctx.drawImage(im,0,0,pic.width,pic.height)
+tools.innerHTML=['圈画','画笔','高亮','标签笔记','撤销','移除图片'].map(m=>'<button>'+m+'</button>').join('')
+for(let b of tools.children)b.onclick=()=>{let m=b.textContent;if(m=='撤销'){if(undo.length)ctx.putImageData(undo.pop(),0,0);return}if(m=='移除图片'){pic.hidden=true;tools.innerHTML='';file.value='';return}mode=m;for(let a of tools.children)a.className=a==b?'active':''};tools.firstChild.click()
+let pos=e=>[e.offsetX*pic.width/pic.clientWidth,e.offsetY*pic.height/pic.clientHeight]
+pic.onpointerdown=e=>{pic.setPointerCapture(e.pointerId);undo.push(ctx.getImageData(0,0,pic.width,pic.height));if(undo.length>8)undo.shift();[x,y]=pos(e);ctx.strokeStyle='#ff4139';ctx.lineWidth=Math.max(3,pic.width/300);ctx.beginPath();ctx.moveTo(x,y);if(mode=='标签笔记'){ctx.font='bold '+Math.max(18,pic.width/34)+'px sans-serif';ctx.fillStyle='#ff4139';ctx.fillText(prompt('输入标注')||'',x,y)}}
+pic.onpointermove=e=>{if(!pic.hasPointerCapture(e.pointerId)||mode=='标签笔记')return;let [u,v]=pos(e);if(mode=='画笔'){ctx.lineTo(u,v);ctx.stroke();return}ctx.putImageData(undo.at(-1),0,0);if(mode=='高亮'){ctx.fillStyle='#ffed0066';ctx.fillRect(x,y,u-x,v-y)}else{ctx.beginPath();ctx.ellipse((x+u)/2,(y+v)/2,Math.abs(u-x)/2,Math.abs(v-y)/2,0,0,7);ctx.stroke()}}};im.src=photo}
+function read(i){cur=i;let d=data[i],s=new Set;for(let n of d.notes)if(d.body.slice(n.a,n.b)==n.quote)for(let j=n.a;j<n.b;j++)s.add(j)
+let html='';for(let j=0;j<d.body.length;j++)html+=(s.has(j)&&!s.has(j-1)?'<mark>':'')+esc(d.body[j])+(s.has(j)&&!s.has(j+1)?'</mark>':'')
+show('<small>'+esc(d.date)+'</small><h2>'+esc(d.title)+'</h2><p>'+esc(d.tags.join(' · '))+'</p><button class=btn onmousedown="event.preventDefault()" onclick="annotate()">高亮所选文字 / 写笔记</button><button onclick="edit(cur)">编辑</button><div id=bodytext>'+html+'</div><img id=shot style="max-width:100%">'+d.notes.map((n,k)=>'<aside>「'+esc(n.quote)+'」 '+esc(n.text)+'<button onclick="unmark('+k+')">×</button></aside>').join(''));if(d.photo)shot.src=d.photo}
+function annotate(){let sel=getSelection();if(!sel.rangeCount||!sel.toString()||!bodytext.contains(sel.anchorNode)||!bodytext.contains(sel.focusNode))return alert('请先选中正文中的文字');let range=sel.getRangeAt(0),pre=range.cloneRange();pre.selectNodeContents(bodytext);pre.setEnd(range.startContainer,range.startOffset);let a=pre.toString().length,quote=range.toString(),text=prompt('添加笔记，留空仅高亮');if(text!==null)updateNotes([...data[cur].notes,{a,b:a+quote.length,quote,text}])}
+function unmark(k){updateNotes(data[cur].notes.filter((_,j)=>j!=k))}
+function updateNotes(notes){save(data.map((d,i)=>i==cur?{...d,notes,demo:false}:d),false,()=>read(cur))}
+function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download='SavePoint-'+day()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+imp.onchange=async()=>{try{let next=[];for(let f of imp.files){let body=(await f.text()).replace(/\r\n?/g,'\n');if(/\.json$/i.test(f.name)){let rows=JSON.parse(body);for(let d of rows){if(![d.title,d.date,d.body,...d.tags].every(x=>typeof x=='string')||!Array.isArray(d.tags)||!Array.isArray(d.notes)||!d.notes.every(n=>n&&Number.isSafeInteger(n.a)&&n.a>=0&&Number.isSafeInteger(n.b)&&n.b<=d.body.length)||d.photo&&!/^data:image\//.test(d.photo))throw Error();next.push(d)}}else if(/\.(txt|md)$/i.test(f.name))next.push({date:f.name.match(/\d{4}-\d\d-\d\d/)?.[0]||day(),title:f.name.replace(/\.[^.]+$/,''),body,tags:['导入'],notes:[]});else throw Error()}
+let known=new Set(data.map(d=>JSON.stringify(d)));stars=false;tag=q.value='';save([...next.filter(d=>!known.has(JSON.stringify(d))),...data])}catch{alert('请选择 TXT、Markdown 或本站导出的 JSON 备份。')}finally{imp.value=''}}
+</script></html>
+
+
